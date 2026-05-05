@@ -335,17 +335,17 @@ public class EDC16C34 extends JFrame implements ActionListener {
                 File f = chooser.getSelectedFile();
                 if (f != null) {
                     try {
-                        if( f.exists() ) {
+                        boolean okToWrite = !f.exists()
+                                || JOptionPane.showConfirmDialog(this,
+                                        "The file already exists, Do you want to overwrite ?", "Warning",
+                                        JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION;
+                        if (okToWrite) {
                             if (JOptionPane.showConfirmDialog(this,
-                                    "The file already exists, Do you want to overwrite ?","Warning",
-                                    JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION)
-                                dump.write(f.getAbsolutePath());
-                        } else {
-                          if(JOptionPane.showConfirmDialog(this,
-                                  "Do you want to correct the checksum ?",
-                                  "Question",JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION)
-                              ChecksumHelper.correct(dump.memory);
-                          dump.write(f.getAbsolutePath());
+                                    "Do you want to correct the checksum ?",
+                                    "Question", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
+                                ChecksumHelper.correct(dump.memory);
+                            }
+                            dump.write(f.getAbsolutePath());
                         }
                     } catch (IOException ex) {
                         JOptionPane.showMessageDialog(this, ex.getMessage());
